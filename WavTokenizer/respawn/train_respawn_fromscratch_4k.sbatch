@@ -41,4 +41,29 @@ if [ -n "$LAST" ]; then
 fi
 
 echo "Config: $CONFIG"; echo "Node: $(hostname)"; nvidia-smi --query-gpu=name,memory.used --format=csv
+
+# Self-healing: some nodes hand out GPUs that CUDA can't see, and the data loader's sox call
+# occasionally crashes. On either failure, resubmit this script (resuming from last.ckpt),
+# excluding the bad node in the GPU case. Capped by RETRY so a persistent bug can't loop.
+RETRY=${RETRY:-0}
+MAX_RETRY=${MAX_RETRY:-5}
+EXCLUDE=${EXCLUDE:-node3300,node4100-c1,node3101}
+SELF=/orcd/scratch/orcd/009/lxz/vqvae_latent_span_collapse/.claude/worktrees/wavtok-respawn-fromscratch-4k/WavTokenizer/respawn/train_respawn_fromscratch_4k.sbatch
+[ -f "$SELF" ] || SELF=$CODE_DIR/train_respawn_fromscratch_4k.sbatch
+resubmit() {
+  if [ "$RETRY" -ge "$MAX_RETRY" ]; then echo "Not resubmitting: RETRY=$RETRY reached MAX_RETRY=$MAX_RETRY"; exit 1; fi
+  echo "Resubmitting (retry $((RETRY + 1))/$MAX_RETRY, exclude=$1): $2"
+  RETRY=$((RETRY + 1)) EXCLUDE=$1 sbatch --export=ALL,RETRY=$((RETRY + 1)),EXCLUDE=$1 --exclude="$1" "$SELF"
+  exit 0
+}
+
+NGPU=$(python -c "import torch; print(torch.cuda.device_count())" 2>/dev/null || echo 0)
+if [ "$NGPU" -lt 2 ]; then
+  resubmit "$EXCLUDE,$(hostname -s)" "CUDA sees $NGPU GPU(s) on $(hostname -s)"
+fi
+
+set +e
 python train.py fit --config "$CONFIG" "${RESUME_ARGS[@]}"
+RC=$?
+set -e
+if [ "$RC" -ne 0 ]; then resubmit "$EXCLUDE" "train.py exited with $RC"; fi
