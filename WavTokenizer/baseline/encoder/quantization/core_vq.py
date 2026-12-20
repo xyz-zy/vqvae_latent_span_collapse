@@ -173,6 +173,7 @@ class EuclideanCodebook(nn.Module):
             data, self.codebook_size, self.kmeans_iters, return_history=True
         ) #data不变
         self.kmeans_history = kmeans_history
+        self.embed.data.copy_(embed)
         self.embed_avg.data.copy_(embed.clone())
         self.cluster_size.data.copy_(cluster_size)
         self.inited.data.copy_(torch.Tensor([True]))
