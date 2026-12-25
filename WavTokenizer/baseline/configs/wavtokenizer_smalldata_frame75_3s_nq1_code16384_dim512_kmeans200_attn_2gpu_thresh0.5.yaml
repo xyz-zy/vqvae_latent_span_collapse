@@ -72,7 +72,7 @@ trainer:
   logger:
     class_path: pytorch_lightning.loggers.TensorBoardLogger
     init_args:
-      save_dir: /orcd/compute/ppliang/001/lxz-vqvae/clean/wavtokenizer_smalldata_frame75_3s_nq1_code16384_dim512_kmeans200_attn_2gpu_thresh0.5/
+      save_dir: /orcd/pool/008/lxz/wavtokenizer_runs/wavtokenizer_smalldata_frame75_3s_nq1_code16384_dim512_kmeans200_attn_2gpu_thresh0.5/
   callbacks:
     - class_path: pytorch_lightning.callbacks.LearningRateMonitor
     - class_path: pytorch_lightning.callbacks.ModelSummary
@@ -82,7 +82,7 @@ trainer:
       init_args:
         monitor: val_loss
         filename: wavtokenizer_checkpoint_{epoch}_{step}_{val_loss:.4f}
-        save_top_k: 10
+        save_top_k: 3  # POOL space; best-val_loss selection only needs the best
         save_last: true
     - class_path: decoder.helpers.GradNormCallback
 
