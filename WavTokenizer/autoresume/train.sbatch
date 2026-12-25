@@ -9,6 +9,8 @@
 #
 # Env: RUN_DIR (holds config.yaml and a snapshot of these scripts), CODE_DIR, MAX_EPOCHS, EVAL_OUT.
 #SBATCH --time=48:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lxz@mit.edu
 #SBATCH --gres=gpu:h200:2
 #SBATCH -p mit_normal_gpu
 #SBATCH --account=mit_amf_advanced_gpu

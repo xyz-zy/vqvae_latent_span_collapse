@@ -2,6 +2,8 @@
 # Table 2 eval of the best-val_loss checkpoint within MAX_EPOCHS. Submitted by train.sbatch.
 # Env: RUN_DIR, CODE_DIR (checkout providing eval.py and metrics/infer2.py), MAX_EPOCHS, EVAL_OUT.
 #SBATCH --time=06:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lxz@mit.edu
 #SBATCH --gres=gpu:h200:1
 #SBATCH -p mit_normal_gpu
 #SBATCH --account=mit_amf_advanced_gpu
