@@ -5,6 +5,7 @@
                                                    among the first MAX_EPOCHS epochs
 """
 import re
+import zipfile
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ def best(run_dir, max_epochs):
     found = []
     for p in Path(run_dir).glob("lightning_logs/version_*/checkpoints/*.ckpt"):
         m = re.search(r"epoch=(\d+)_step=\d+_val_loss=(\d+\.\d+)", p.name)
-        if m and int(m[1]) < max_epochs:
+        if m and int(m[1]) < max_epochs and zipfile.is_zipfile(p):  # skip truncated saves
             found.append((float(m[2]), int(m[1]), p))
     if not found:
         sys.exit("no checkpoint with a val_loss found")
