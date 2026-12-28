@@ -247,6 +247,12 @@ class VocosExp(pl.LightningModule):
             self.log("quantizer/codebook_l2_norm_mean", codebook_norms.mean().item(), on_step=True)
             self.log("quantizer/codebook_l2_norm_std", codebook_norms.std().item(), on_step=True)
 
+            # Latent l2 norms from VQ's cached input (no extra encoder pass needed); same as the emafix trainer
+            _last = quantizer._codebook._last_input  # (B*T, D), already detached
+            _l2 = _last.norm(dim=1)
+            self.log("latent/l2_norm_mean", _l2.mean().item(), on_step=True)
+            self.log("latent/l2_norm_std", _l2.std().item(), on_step=True)
+
             if self.global_step % self.plot_every_n_steps == 0 and self.global_rank == 0:
                 self.logger.experiment.add_audio(
                     "train/audio_in", audio_input[0].data.cpu(), self.global_step, self.hparams.sample_rate
