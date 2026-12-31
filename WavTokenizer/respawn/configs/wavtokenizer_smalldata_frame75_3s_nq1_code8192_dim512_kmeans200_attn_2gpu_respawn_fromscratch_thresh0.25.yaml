@@ -1,8 +1,10 @@
-# Baseline-style run on the FIXED-RESPAWN trainer at K=8192: VQ trained from init (no AE warm-up,
-# resume: false), k-means codebook init on the first batch, same code (WavTokenizer-emafix) and same
-# dead-code threshold as the paper's AE-warm-up 8k run (threshold_ema_dead_code: 0.25,
-# emafix/..._code8192_sklearnpp_81920_thresh0.25_accum1), to compare against that Table 2 row.
-# 8k counterpart of ..._code4096_..._respawn_fromscratch_thresh2.0.
+# Baseline-style run on the FIXED-RESPAWN trainer at K=8192, no AE warm-up, matching the paper's
+# AE-warm-up 8k run (emafix/..._code8192_sklearnpp_81920_thresh0.25_accum1) in everything but the
+# warm-up: same code (WavTokenizer-emafix), same respawn settings (threshold_ema_dead_code 0.25,
+# ema_decay 0.99, vq_accumulate_steps 1) and the same codebook init procedure, applied to the
+# UNTRAINED model: sklearn k-means++ on 81,920 latents of the randomly initialised encoder (500 files,
+# seed 42, 300 iters), counts set to 0.5 (= 0.25 x 2 GPUs). Built by
+# autoresume/build_scratch_kmeans_init.py; the model weights in it are this config's seed-3407 init.
 seed_everything: 3407
 
 data:
@@ -41,9 +43,9 @@ model:
     evaluate_pesq: true
     evaluate_periodicty: true
 
-    resume: false
-    resume_config: ./WavTokenizer/configs/wavtokenizer_smalldata_frame75_3s_nq1_code16384_dim512_kmeans800_attn.yaml
-    resume_model: ./WavTokenizer/result/train/wavtokenizer_smalldata_frame75_3s_nq1_code16384_dim512_kmeans800_attn/xxx.ckpt
+    resume: true
+    resume_config: unused  # resume_model holds the whole initial model
+    resume_model: /orcd/pool/008/lxz/wavtokenizer_runs/init_ckpts/scratch_k8192_sklearnpp_81920_cs0.5.ckpt
 
     feature_extractor:
       class_path: decoder.feature_extractors.EncodecFeatures
@@ -56,6 +58,8 @@ model:
         vq_bins: 8192
         vq_kmeans: 200
         threshold_ema_dead_code: 0.25
+        ema_decay: 0.99
+        vq_accumulate_steps: 1
 
     backbone:
       class_path: decoder.models.VocosBackbone
