@@ -32,7 +32,8 @@ t0 = time.time()
 # 1. The from-scratch model, built the way `fit` builds it (seed from the config). CPU, no logger.
 cli = LightningCLI(run=False, save_config_callback=None, args=[
     "--config", cfg, "--trainer.accelerator=cpu", "--trainer.devices=1", "--trainer.strategy=null",
-    "--trainer.logger=false", "--trainer.callbacks=null"])
+    "--trainer.logger=false", "--trainer.callbacks=null",
+    "--model.init_args.resume=false"])  # the run config resumes from OUT, which this script creates
 model = cli.model.eval()
 cb = model.feature_extractor.encodec.quantizer.vq.layers[0]._codebook
 K = cb.embed.shape[0]
